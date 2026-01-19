@@ -1,0 +1,51 @@
+<input id="user" placeholder="Digite o username">
+<button onclick="buscar()">Buscar</button>
+
+<br><br>
+
+<img id="foto" width="150" style="border-radius:50%">
+<p id="bio"></p>
+
+<script>
+function buscar(){
+
+  const user = document.getElementById("user").value;
+
+  // 1️⃣ BUSCA USUÁRIO
+  fetch("https://instagram-scraper-stable-api.p.rapidapi.com/search_users.php",{
+    method:"POST",
+    headers:{
+      "x-rapidapi-key":"SUA_CHAVE",
+      "x-rapidapi-host":"instagram-scraper-stable-api.p.rapidapi.com",
+      "Content-Type":"application/x-www-form-urlencoded"
+    },
+    body:"query="+user
+  })
+  .then(r=>r.json())
+  .then(data=>{
+
+    const username = data.users[0].username;
+
+    // 2️⃣ BUSCA PERFIL COMPLETO
+    fetch("https://instagram-scraper-stable-api.p.rapidapi.com/get_ig_user_info.php",{
+      method:"POST",
+      headers:{
+        "x-rapidapi-key":"e76f29f8abmshab6705122c7d41ap11d0bejsn224e819c3f24",
+        "x-rapidapi-host":"instagram-scraper-stable-api.p.rapidapi.com",
+        "Content-Type":"application/x-www-form-urlencoded"
+      },
+      body:"username="+username
+    })
+    .then(r=>r.json())
+    .then(profile=>{
+        document.getElementById("foto").src = profile.profile_pic_url_hd;
+        document.getElementById("bio").innerText = profile.biography;
+    });
+
+  })
+  .catch(()=>{
+    alert("Usuário não encontrado");
+  });
+
+}
+</script>
